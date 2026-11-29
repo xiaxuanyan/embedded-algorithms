@@ -48,8 +48,8 @@ static void write_put16(uint8_t *p,uint16_t value)
 static mb_result_t finish_reply(uint8_t *tx, size_t len)
 {
     uint16_t crc = crc16(tx,len);
-    tx[len+1] = (uint8_t)crc;
-    tx[len] = (uint8_t)(crc>>8);
+    tx[len] = (uint8_t)crc;
+    tx[len + 1] = (uint8_t)(crc>>8);
     return (mb_result_t){MB_REPLY, len  +2};
 }
 
@@ -105,7 +105,7 @@ static mb_result_t read_points(const mb_slave_t *slave, const uint8_t *rx,
         return exception(rx,EX_ADDRESS,tx,capacity);
     }
 
-    size_t bytes = bits ? in_map(first, count) : (size_t)count * 2;
+    size_t bytes = bits ? packed_bytes(count) : (size_t)count * 2;
 
     if (capacity < bytes + 5U)
     {
@@ -121,9 +121,9 @@ static mb_result_t read_points(const mb_slave_t *slave, const uint8_t *rx,
         memset(tx + 3, 0, bytes);
         for (size_t i = 0; i < count; ++i)
         {
-            if (p[first] != 0)
+            if (p[first + i] != 0)
             {
-                tx[3 + i / 8] |= (uint8_t)(i << (i % 8));
+                tx[3 + i / 8] |= (uint8_t)(1 << (i % 8));
             }
         }
     }else
