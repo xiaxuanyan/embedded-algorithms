@@ -37,4 +37,18 @@ typedef struct {
     size_t tx_len;         /* 仅 MB_REPLY 时非零，包含 CRC */
 } mb_result_t;
 
+
+/* 地址范围为 1..247。成功时清零四张表，参数无效时不修改实例。 */
+bool mb_slave_init(mb_slave_t *slave, uint8_t address);
+
+/* 每次传入一帧完整 RTU ADU，rx_len 是实际接收长度。
+ * rx、tx 与 slave 使用独立、不重叠的存储区。tx_capacity 为 0 时可传 NULL。
+ * 同一实例及其数据表由调用方串行访问。函数不会保留缓冲区指针。
+ */
+mb_result_t mb_slave_process(mb_slave_t *slave, const uint8_t *rx,
+                             size_t rx_len, uint8_t *tx, size_t tx_capacity);
+
+#ifdef __cplusplus
+}
+#endif
 #endif //MODBUS_MODBUS_PRO_H
